@@ -22,12 +22,12 @@ end
 fig = figure('Color', 'w', 'Position', [100 100 1120 510]);
 annotation(fig, 'textbox', [0.06 0.90 0.88 0.08], ...
     'String', '旋转液体测重力加速度', 'FontName', fontName, ...
-    'FontSize', 20, 'FontWeight', 'bold', 'LineStyle', 'none', ...
+    'FontSize', 20, 'FontWeight', 'bold', 'LineStyle', 'none', 'Interpreter', 'none', ...
     'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
 
 left = axes(fig, 'Units', 'normalized', 'Position', [0.105 0.235 0.365 0.595]);
 [heightSlope, measured, fitted] = drawFit(left, nHeight.^2, heightCm, ...
-    '液面高度差法', '液面高度差 \Delta h (cm)', '\Delta h', 4, fontName);
+    '液面高度差法', '液面高度差 Δh (cm)', 'Δh', 4, fontName);
 xlim(left, [0.82 6.10]);
 ylim(left, [0.45 4.52]);
 xticks(left, 1:6);
@@ -35,7 +35,7 @@ yticks(left, 1:4);
 
 right = axes(fig, 'Units', 'normalized', 'Position', [0.600 0.235 0.365 0.595]);
 laserSlope = drawFit(right, nLaser.^2, tangent, ...
-    '激光斜率法', '液面切线斜率 tan \theta', 'tan \theta', 5, fontName);
+    '激光斜率法', '液面切线斜率 tan θ', 'tan θ', 5, fontName);
 xlim(right, [0.16 2.15]);
 ylim(right, [0.025 0.355]);
 xticks(right, 0.5:0.5:2.0);
@@ -86,9 +86,9 @@ measured = scatter(ax, x, y, 36, blue, 'filled', 'MarkerEdgeColor', 'w', 'LineWi
 hold(ax, 'off');
 set(ax, 'FontName', fontName, 'FontSize', 10, 'Box', 'off', ...
     'XColor', ink, 'YColor', ink, 'YGrid', 'on', 'XGrid', 'off', 'GridAlpha', 0.16);
-title(ax, panelTitle, 'FontName', fontName, 'FontSize', 13, 'Color', ink);
-xlabel(ax, '转速平方 n^2 (s^{-2})', 'FontName', fontName, 'Color', ink);
-axisLabel = ylabel(ax, yLabel, 'FontName', fontName, 'Color', ink);
+title(ax, panelTitle, 'FontName', fontName, 'FontSize', 13, 'Color', ink, 'Interpreter', 'none');
+xlabel(ax, '转速平方 n² (s⁻²)', 'FontName', fontName, 'Color', ink, 'Interpreter', 'none');
+axisLabel = ylabel(ax, yLabel, 'FontName', fontName, 'Color', ink, 'Interpreter', 'none');
 set(axisLabel, 'Units', 'normalized', 'Position', [-0.145 0.5 0], ...
     'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
 
@@ -96,11 +96,12 @@ operator = '+';
 if intercept < 0
     operator = '−';
 end
-format = sprintf('%%s = %%.%df n^2 %%s %%.%df', digits, digits);
+format = sprintf('%%s = %%.%df n² %%s %%.%df', digits, digits);
 equation = sprintf(format, symbol, slope, operator, abs(intercept));
-statistics = sprintf('R^2 = %.4f', rSquared);
+statistics = sprintf('R² = %.4f', rSquared);
 text(ax, 0.045, 0.93, {equation, statistics}, 'Units', 'normalized', ...
-    'VerticalAlignment', 'top', 'FontSize', 12, 'Color', ink, 'BackgroundColor', 'w');
+    'VerticalAlignment', 'top', 'FontName', 'DejaVu Sans', 'FontSize', 12, ...
+    'Color', ink, 'BackgroundColor', 'w', 'Interpreter', 'none');
 fprintf('%s: slope=%.10f, intercept=%.10f, R^2=%.10f\n', ...
     panelTitle, slope, intercept, rSquared);
 end
