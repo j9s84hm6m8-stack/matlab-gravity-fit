@@ -19,11 +19,13 @@ if ~isempty(availableFonts)
     fontName = availableFonts{1};
 end
 
-fig = figure('Color', 'w', 'Position', [100 100 1080 470]);
-layout = tiledlayout(fig, 1, 2, 'Padding', 'loose', 'TileSpacing', 'loose');
-title(layout, '旋转液体测重力加速度', 'FontName', fontName, 'FontSize', 20);
+fig = figure('Color', 'w', 'Position', [100 100 1120 510]);
+annotation(fig, 'textbox', [0.06 0.90 0.88 0.08], ...
+    'String', '旋转液体测重力加速度', 'FontName', fontName, ...
+    'FontSize', 20, 'FontWeight', 'bold', 'LineStyle', 'none', ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
 
-left = nexttile(layout);
+left = axes(fig, 'Units', 'normalized', 'Position', [0.105 0.235 0.365 0.595]);
 [heightSlope, measured, fitted] = drawFit(left, nHeight.^2, heightCm, ...
     '液面高度差法', '液面高度差 \Delta h (cm)', '\Delta h', 4, fontName);
 xlim(left, [0.82 6.10]);
@@ -31,7 +33,7 @@ ylim(left, [0.45 4.52]);
 xticks(left, 1:6);
 yticks(left, 1:4);
 
-right = nexttile(layout);
+right = axes(fig, 'Units', 'normalized', 'Position', [0.600 0.235 0.365 0.595]);
 laserSlope = drawFit(right, nLaser.^2, tangent, ...
     '激光斜率法', '液面切线斜率 tan \theta', 'tan \theta', 5, fontName);
 xlim(right, [0.16 2.15]);
@@ -40,9 +42,14 @@ xticks(right, 0.5:0.5:2.0);
 yticks(right, 0.05:0.05:0.35);
 ytickformat(right, '%.2f');
 
-key = legend(left, [measured fitted], {'实测数据', '最小二乘拟合'}, ...
-    'Orientation', 'horizontal', 'Box', 'off', 'FontName', fontName);
-key.Layout.Tile = 'south';
+key = axes(fig, 'Units', 'normalized', 'Position', [0.30 0.045 0.40 0.075], ...
+    'XLim', [0 1], 'YLim', [0 1], 'Visible', 'off');
+hold(key, 'on');
+scatter(key, 0.16, 0.5, 36, measured.CData, 'filled');
+text(key, 0.205, 0.5, '实测数据', 'FontName', fontName, 'FontSize', 10);
+plot(key, [0.51 0.61], [0.5 0.5], 'Color', fitted.Color, 'LineWidth', fitted.LineWidth);
+text(key, 0.645, 0.5, '最小二乘拟合', 'FontName', fontName, 'FontSize', 10);
+hold(key, 'off');
 
 % 容器半径由原记录逐点计算所用的系数反推。高度差斜率需换算成米。
 radiusM = 0.0600;
@@ -53,8 +60,12 @@ fprintf('g (laser): %.6f m/s^2\n', gLaser);
 
 output = fullfile(fileparts(mfilename('fullpath')), ...
     '旋转液体测重力加速度_最小二乘拟合_MATLAB');
-exportgraphics(layout, [output '.png'], 'Resolution', 300);
-exportgraphics(layout, [output '.pdf'], 'ContentType', 'vector');
+padding = {};
+if ~verLessThan('matlab', '25.1')
+    padding = {'Padding', 'figure'};
+end
+exportgraphics(fig, [output '.png'], 'Resolution', 300, padding{:});
+exportgraphics(fig, [output '.pdf'], 'ContentType', 'vector', padding{:});
 end
 
 function [slope, measured, fitted] = drawFit(ax, x, y, panelTitle, yLabel, symbol, digits, fontName)
@@ -77,10 +88,16 @@ set(ax, 'FontName', fontName, 'FontSize', 10, 'Box', 'off', ...
     'XColor', ink, 'YColor', ink, 'YGrid', 'on', 'XGrid', 'off', 'GridAlpha', 0.16);
 title(ax, panelTitle, 'FontName', fontName, 'FontSize', 13, 'Color', ink);
 xlabel(ax, '转速平方 n^2 (s^{-2})', 'FontName', fontName, 'Color', ink);
-ylabel(ax, yLabel, 'FontName', fontName, 'Color', ink);
+axisLabel = ylabel(ax, yLabel, 'FontName', fontName, 'Color', ink);
+set(axisLabel, 'Units', 'normalized', 'Position', [-0.145 0.5 0], ...
+    'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle');
 
-format = sprintf('%%s = %%.%df n^2 %%+.%df', digits, digits);
-equation = sprintf(format, symbol, slope, intercept);
+operator = '+';
+if intercept < 0
+    operator = '−';
+end
+format = sprintf('%%s = %%.%df n^2 %%s %%.%df', digits, digits);
+equation = sprintf(format, symbol, slope, operator, abs(intercept));
 statistics = sprintf('R^2 = %.4f', rSquared);
 text(ax, 0.045, 0.93, {equation, statistics}, 'Units', 'normalized', ...
     'VerticalAlignment', 'top', 'FontSize', 12, 'Color', ink, 'BackgroundColor', 'w');
