@@ -1,0 +1,42 @@
+name: Export MATLAB gravity fits
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/fit-matlab.yml
+      - plot_rotating_liquid.m
+
+permissions:
+  contents: read
+
+jobs:
+  fit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install Chinese fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+      - uses: matlab-actions/setup-matlab@v3
+        with:
+          release: R2026b
+      - name: Run MATLAB and export plots
+        uses: matlab-actions/run-command@v3
+        with:
+          command: set(groot,'DefaultFigureVisible','off'); disp(version); plot_rotating_liquid
+      - name: Check both exported files
+        run: |
+          test -s '旋转液体测重力加速度_最小二乘拟合_MATLAB.png'
+          test -s '旋转液体测重力加速度_最小二乘拟合_MATLAB.pdf'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: matlab-gravity-fit
+          if-no-files-found: error
+          path: |
+            *_MATLAB.png
+            *_MATLAB.pdf
